@@ -11,31 +11,38 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="css/tinytype.css">
   <script>try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script type="importmap">{ "imports": { "cuelume": "./js/cuelume/index.js" } }</script>
 </head>
 <body>
 
-  <button type="button" class="theme" id="theme" aria-label="Switch between light and dark">
-    <!-- Lucide icons (ISC licence): moon shows in light mode, sun in dark -->
-    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-  </button>
+<!-- Icons: Lucide (lucide.dev), ISC licence. Sounds: Cuelume (cuelume.dev), MIT licence, in js/cuelume. -->
+<button type="button" class="theme" id="theme" aria-label="Switch between light and dark" data-cuelume-select>
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+</button>
 
 <header class="masthead">
   <h1>tinytype</h1>
-  <p class="standfirst">The fonts that ship with iOS, Android, macOS and Windows, each one shown in itself.</p>
-  <p class="device" id="device">Nothing on this page is a webfont. You are reading it in your system's own interface face.</p>
+  <p class="t-large">The fonts that ship with iOS, Android, macOS and Windows, each one shown in itself.</p>
+  <p class="t-note" id="device">Nothing on this page is a webfont. You are reading it in your system's own interface face.</p>
 </header>
 
 <main>
   <section class="table-section" aria-label="Every font">
     <div class="controls">
       <label class="search"><span class="visually-hidden">Search fonts</span>
-        <input type="search" id="q" placeholder="Search by name or script" autocomplete="off"></label>
-      <label class="switch"><input type="checkbox" id="toggle-scripts"><span class="track"></span> Include other scripts</label>
-      <label class="switch"><input type="checkbox" id="toggle-desktop"><span class="track"></span> Include macOS and Windows</label>
-      <button type="button" id="exact" class="exact" hidden>Check installed fonts exactly</button>
+        <input class="input" type="search" id="q" placeholder="Search by name or script" autocomplete="off"></label>
+      <div class="toggle">
+        <button type="button" class="switch switch--fill" id="toggle-scripts" aria-pressed="false" aria-labelledby="toggle-scripts-label" data-cuelume-select><span class="switch__knob"></span></button>
+        <label id="toggle-scripts-label" for="toggle-scripts">Include other scripts</label>
+      </div>
+      <div class="toggle">
+        <button type="button" class="switch switch--fill" id="toggle-desktop" aria-pressed="false" aria-labelledby="toggle-desktop-label" data-cuelume-select><span class="switch__knob"></span></button>
+        <label id="toggle-desktop-label" for="toggle-desktop">Include macOS and Windows</label>
+      </div>
+      <button type="button" id="exact" class="button" hidden>Check installed fonts exactly</button>
     </div>
-    <div class="styles" id="styles" role="group" aria-label="Filter by style"></div>
+    <div class="styles"><div class="tabs" id="styles" role="tablist" aria-label="Style"></div></div>
 
     <table class="fonts" id="fonts">
       <thead>
@@ -53,41 +60,43 @@
     </table>
     <p class="empty" id="empty" hidden>No font matches that. Try part of a name, or a script such as “Thai”.</p>
 
-    <p class="footnote" id="detect-note">A name shown in colour is on this device. A faded name is a stand-in, because the font was not found here. Detection compares rendering widths, so it can miss a font that is also your system's fallback for its script.</p>
+    <p class="t-note footnote" id="detect-note">A name shown in colour is on this device. A faded name is a stand-in, because the font was not found here. Detection compares rendering widths, so it can miss a font that is also your system's fallback for its script.</p>
   </section>
+
   <section class="stacks" aria-labelledby="stacks-heading">
     <div class="section-head">
-      <h2 id="stacks-heading">Font stacks</h2>
-      <p id="stacks-intro">Only a few fonts exist on more than one platform, so these stacks pair fonts by role instead of by name. Copy one, or build your own below.</p>
+      <h2 class="t-section" id="stacks-heading">Font stacks</h2>
+      <p class="t-note" id="stacks-intro">Only a few fonts exist on more than one platform, so these stacks pair fonts by role instead of by name. Copy one, or build your own below.</p>
     </div>
     <ol class="stack-list" id="stack-list"></ol>
 
     <form class="builder" id="builder" aria-labelledby="builder-heading">
-      <h3 id="builder-heading">Build your own</h3>
-      <p class="hint">Pick a font per platform. Each list holds the Latin fonts that platform ships with.</p>
+      <div class="section-head">
+        <h3 class="t-section" id="builder-heading">Build your own</h3>
+        <p class="t-note">Pick a font per platform. Each list holds the Latin fonts that platform ships with.</p>
+      </div>
       <div class="builder-grid" id="builder-grid"></div>
       <div class="builder-extras">
-        <label class="field"><span>Generic fallback</span>
-          <select id="builder-generic">
+        <div class="field"><label class="field__label" for="builder-generic">Generic fallback</label>
+          <div class="select"><select class="input" id="builder-generic" data-cuelume-select>
             <option>sans-serif</option><option>serif</option><option>monospace</option><option>cursive</option><option>system-ui</option>
-          </select></label>
-        <label class="check"><input type="checkbox" id="builder-lead"> Start with <code>system-ui</code> so Apple devices use San Francisco</label>
+          </select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div></div>
+        <label class="choice"><input class="choice__box" type="checkbox" id="builder-lead" data-cuelume-select> Start with <code>system-ui</code> so Apple devices use San Francisco</label>
       </div>
       <p class="sample" id="builder-sample">The quick brown fox jumps over the lazy dog.</p>
-      <div class="code"><code id="builder-code">font-family: sans-serif;</code><button type="button" class="copy" data-copy="#builder-code">Copy</button></div>
+      <div class="code"><code id="builder-code">font-family: sans-serif;</code><button type="button" class="button button--small copy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button></div>
     </form>
   </section>
-
 </main>
 
 <footer>
-  <h2>How this is made</h2>
+  <h2 class="t-section">How this is made</h2>
   <p>The table is generated from the vendors' own lists: Apple's <a href="https://developer.apple.com/fonts/system-fonts/">System Fonts</a> page for iOS and macOS, the Android Open Source Project's <a href="https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/data/fonts/fonts.xml">fonts.xml</a>, and Microsoft's <a href="https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list">Windows 11 font list</a>. Only fonts those lists mark as preinstalled count. Fonts added by device makers, language packs or apps are left out.</p>
   <p>Which script a font covers, what kind of face it is and the stacks above are curated by hand in a sidecar file. Corrections are welcome <a href="https://github.com/jordanmoore/tinytype">on GitHub</a>.</p>
-  <p id="checked"></p>
+  <p class="t-meta" id="checked"></p>
 </footer>
 
 <noscript><p class="noscript">tinytype needs JavaScript to load <a href="data/fonts.json">the font data</a> and check which fonts are on your device.</p></noscript>
-<script src="js/tinytype.js"></script>
+<script type="module" src="js/tinytype.js"></script>
 </body>
 </html>

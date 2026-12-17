@@ -22,7 +22,7 @@ Only fonts the vendors mark as preinstalled count: not Apple's "downloadable" or
 
 - Facts the vendors don't publish live in `data/meta.json`: which script each font covers, whether it is a sans, serif, mono, display, handwriting, symbol or emoji face, an optional note, and the ready-made stacks. `build.py` merges it in and lists any font with no entry.
 - Font family names that need special handling when parsing are listed at the top of `scripts/build.py`.
-- Page design and copy live in `index.html`, `css/tinytype.css` and `js/tinytype.js`.
+- Page design and copy live in `index.html`, `css/tinytype.css` and `js/tinytype.js`. Interface sounds come from [Cuelume](https://cuelume.dev), vendored in `js/cuelume`.
 
 ## Known gaps
 
