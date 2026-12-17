@@ -18,6 +18,13 @@ const CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" str
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const quote = f => /^[a-zA-Z-]+$/.test(f) ? f : `"${f}"`;
+const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong']);
+function highlight(css) {
+  const i = css.indexOf(':');
+  const prop = css.slice(0, i), value = css.slice(i + 1).replace(/;$/, '').trim();
+  const parts = value.split(', ').map(v => `<span class="${GENERIC.has(v) ? 'syn-keyword' : 'syn-string'}">${esc(v)}</span>`);
+  return `<span class="syn-prop">${esc(prop)}</span><span class="syn-punct">:</span> ${parts.join('<span class="syn-punct">,</span> ')}<span class="syn-punct">;</span>`;
+}
 const pressed = b => b.getAttribute('aria-pressed') === 'true';
 const setPressed = (b, on) => b.setAttribute('aria-pressed', String(on));
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,7 +266,7 @@ for (const s of data.stacks || []) {
   li.innerHTML = `<h3 class="t-item">${esc(s.name)}</h3>` +
     `<p class="sample" style="${esc(css)}">${SAMPLE}</p>` +
     `<dl class="resolves">${resolves(s.lead, s.fonts, s.generic)}</dl>` +
-    `<div class="code"><code>${esc(css)}</code><button type="button" class="button button--small copy">${COPY_ICON}<span>Copy</span></button></div>` +
+    `<div class="code"><code>${highlight(css)}</code><button type="button" class="button button--small copy">${COPY_ICON}<span>Copy</span></button></div>` +
     (s.note ? `<p class="t-note">${esc(s.note)}</p>` : '');
   list.appendChild(li);
 }
@@ -298,7 +305,7 @@ lead.addEventListener('change', build);
 function build() {
   const names = PLATFORMS.map(p => picks[p.key]).filter(Boolean);
   const css = stackValue(lead.checked ? 'system-ui' : '', names, gen.value);
-  $('#builder-code').textContent = css;
+  $('#builder-code').innerHTML = highlight(css);
   $('#builder-sample').style.cssText = css;
 }
 build();
